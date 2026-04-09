@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tüketici Hukuku Testi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  .app-header {
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .app-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+
+  .app-header p {
+    font-size: 14px;
+    color: #666;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 720px;
+    background: #e0e0e0;
+    border-radius: 8px;
+    height: 6px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4361ee, #7b2d8b);
+    border-radius: 8px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .meta-row {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #e8eaf6;
+    color: #3949ab;
+  }
+
+  .badge.yargitay { background: #fce4ec; color: #c62828; }
+
+  .counter {
+    font-size: 13px;
+    color: #888;
+    font-weight: 500;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    padding: 32px;
+    width: 100%;
+    max-width: 720px;
+    animation: slideIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.65;
+    color: #1a1a2e;
+    margin-bottom: 28px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8f9fc;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #2d3748;
+    text-align: left;
+    transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: #a0aee8;
+    background: #eef0fb;
+    transform: translateX(3px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-key {
+    min-width: 28px;
+    height: 28px;
+    background: #e8eaf6;
+    color: #3949ab;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .option-btn.correct {
+    border-color: #22c55e;
+    background: #f0fdf4;
+    animation: correctPop 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .option-btn.correct .option-key {
+    background: #22c55e;
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    border-color: #ef4444;
+    background: #fff5f5;
+    animation: wrongShake 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .option-btn.wrong .option-key {
+    background: #ef4444;
+    color: #fff;
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.45;
+  }
+
+  @keyframes correctPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-7px); }
+    40%      { transform: translateX(7px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(5px); }
+  }
+
+  .feedback-box {
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease, padding 0.35s ease;
+  }
+
+  .feedback-box.visible {
+    max-height: 300px;
+    opacity: 1;
+  }
+
+  .feedback-box.correct-fb {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    color: #166534;
+  }
+
+  .feedback-box.wrong-fb {
+    background: #fff5f5;
+    border-left: 4px solid #ef4444;
+    color: #991b1b;
+  }
+
+  .feedback-box .fb-title {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+  }
+
+  .hint-box {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #92400e;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease;
+  }
+
+  .hint-box.visible {
+    max-height: 200px;
+    opacity: 1;
+  }
+
+  .hint-box .hint-title {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #b45309;
+  }
+
+  .bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.12s, background 0.18s, opacity 0.2s;
+    font-family: inherit;
+  }
+
+  .btn:active { transform: scale(0.96); }
+
+  .btn-hint {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1.5px solid #fde68a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-hint:hover { background: #fef3c7; }
+
+  .btn-next {
+    background: linear-gradient(135deg, #4361ee, #7b2d8b);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.12s;
+  }
+
+  .btn-next.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .btn-next:hover { filter: brightness(1.08); }
+
+  .score-panel {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    padding: 40px 32px;
+    width: 100%;
+    max-width: 720px;
+    text-align: center;
+    animation: slideIn 0.5s cubic-bezier(0.4,0,0.2,1);
+    display: none;
+  }
+
+  .score-panel.visible { display: block; }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4361ee, #7b2d8b);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    box-shadow: 0 4px 24px rgba(67,97,238,0.3);
+  }
+
+  .score-circle .score-num {
+    font-size: 34px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .score-circle .score-denom {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .score-panel h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin-bottom: 10px;
+  }
+
+  .score-panel p {
+    font-size: 15px;
+    color: #666;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat-box {
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 14px 22px;
+    min-width: 110px;
+  }
+
+  .stat-box .stat-num {
+    font-size: 26px;
+    font-weight: 700;
+    color: #4361ee;
+  }
+
+  .stat-box .stat-num.wrong-color { color: #ef4444; }
+
+  .stat-box .stat-label {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  .btn-restart {
+    background: linear-gradient(135deg, #4361ee, #7b2d8b);
+    color: #fff;
+    padding: 14px 32px;
+    font-size: 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    transition: filter 0.15s, transform 0.12s;
+  }
+
+  .btn-restart:hover { filter: brightness(1.08); }
+  .btn-restart:active { transform: scale(0.97); }
+
+  .cat-filter {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .cat-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid #e5e7eb;
+    background: #fff;
+    color: #555;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .cat-btn.active {
+    background: #4361ee;
+    color: #fff;
+    border-color: #4361ee;
+  }
+
+  .cat-btn:hover:not(.active) { border-color: #a0aee8; background: #eef0fb; }
+
+  @media (max-width: 520px) {
+    .card { padding: 22px 18px; }
+    .question-text { font-size: 15px; }
+    .option-btn { font-size: 14px; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>⚖️ Tüketici Hukuku Testi</h1>
+  <p>6502 sayılı TKHK ve Yargıtay İçtihatları</p>
+</div>
+
+<div class="cat-filter" id="catFilter">
+  <button class="cat-btn active" onclick="setCategory('all', this)">Tümü (30)</button>
+  <button class="cat-btn" onclick="setCategory('Temel Bilgi Testi', this)">Temel Bilgi (5)</button>
+  <button class="cat-btn" onclick="setCategory('Yargıtay İçtihatları', this)">Yargıtay İçtihatları (25)</button>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<div class="meta-row">
+  <span class="badge" id="categoryBadge">Temel Bilgi Testi</span>
+  <span class="counter" id="counterText">1 / 30</span>
+</div>
+
+<div class="card" id="quizCard">
+  <p class="question-text" id="questionText"></p>
+  <div class="options-list" id="optionsList"></div>
+  <div class="hint-box" id="hintBox">
+    <div class="hint-title">💡 İpucu</div>
+    <div id="hintText"></div>
+  </div>
+  <div class="feedback-box" id="feedbackBox">
+    <div class="fb-title" id="fbTitle"></div>
+    <div id="fbText"></div>
+  </div>
+  <div class="bottom-row">
+    <button class="btn btn-hint" id="hintBtn" onclick="showHint()">💡 İpucu</button>
+    <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">Sonraki <span>→</span></button>
+  </div>
+</div>
+
+<div class="score-panel" id="scorePanel">
+  <div class="score-circle">
+    <div class="score-num" id="finalScore">0</div>
+    <div class="score-denom" id="finalDenom">/ 30</div>
+  </div>
+  <h2 id="resultTitle">Tebrikler!</h2>
+  <p id="resultMsg"></p>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statCorrect">0</div>
+      <div class="stat-label">Doğru</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num wrong-color" id="statWrong">0</div>
+      <div class="stat-label">Yanlış</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statPct">0%</div>
+      <div class="stat-label">Başarı</div>
+    </div>
+  </div>
+  <button class="btn-restart" onclick="restart()">🔄 Tekrar Başla</button>
+</div>
+
+<script>
+const ALL_QUESTIONS = [{"soru":"1. 6502 sayılı Kanun'a göre bir sözleşmenin \"tüketici işlemi\" sayılabilmesi için en temel kriter nedir?","options":{"A":"Sözleşmenin yazılı şekilde yapılması","B":"İşlemin belirli bir parasal değerin altında kalması","C":"Tarafın ticari veya mesleki olmayan amaçlarla hareket etmesi","D":"Satıcının mutlaka tüzel kişi olması"},"ipucu":"Tüketicinin yasadaki tanımında geçen \"amaç\" unsurunu hatırlayın.","dogru":"C","aciklama":"Kanuna göre tüketici; ticari veya mesleki olmayan amaçlarla hareket eden gerçek veya tüzel kişidir ve bu amaçla kurulan hukuki işlemler tüketici işlemi olarak kabul edilir.","kategori":"Temel Bilgi Testi"},{"soru":"2. Tüketici sözleşmelerinde yer alan, tüketiciyle müzakere edilmeden dâhil edilen ve dürüstlük kuralına aykırı olarak tüketici aleyhine dengesizliğe neden olan şartlara ne ad verilir ve yaptırımı nedir?","options":{"A":"İradi Şart - İptal edilebilir","B":"Haksız Şart - Kesin olarak hükümsüzdür","C":"Genel İşlem Koşulu - Kısmi hükümsüzdür","D":"Geçersiz Şart - Tazminat gerektirir"},"ipucu":"TKHK Madde 5'in temel kuralını ve hakimin bu şarta doğrudan nasıl bir yaptırım uygulayacağını düşünün.","dogru":"B","aciklama":"TKHK Madde 5'e göre bu tür şartlar \"haksız şart\" olarak tanımlanır ve sözleşmelerde yer alan haksız şartlar kesin olarak hükümsüzdür.","kategori":"Temel Bilgi Testi"},{"soru":"3. Malın tesliminden sonra ortaya çıkan bir ayıbın, teslim tarihinde de var olduğunun kabul edilmesi (karine) için kanunun öngördüğü süre ne kadardır?","options":{"A":"1 ay","B":"6 ay","C":"1 yıl","D":"2 yıl"},"ipucu":"Tüketiciyi ispat yükünden kurtaran kısa vadeli süreyi hatırlayın.","dogru":"B","aciklama":"TKHK Madde 10/1 uyarınca, teslim tarihinden itibaren altı ay içinde ortaya çıkan ayıpların teslim tarihinde var olduğu kabul edilir.","kategori":"Temel Bilgi Testi"},{"soru":"4. Aşağıdakilerden hangisi malın ayıplı çıkması durumunda tüketicinin TKHK Madde 11'de sayılan seçimlik haklarından biri değildir?","options":{"A":"Sözleşmeden dönme","B":"Satış bedelinden indirim isteme","C":"Ücretsiz onarım isteme","D":"Satıcıya idari para cezası kesilmesini talep etme"},"ipucu":"Tüketicinin satıcıdan kendi sözleşmesi özelinde talep edebileceği şahsi haklara odaklanın.","dogru":"D","aciklama":"Tüketicinin yasal seçimlik hakları; sözleşmeden dönme, bedel indirimi, ücretsiz onarım ve ayıpsız misliyle değiştirmedir. İdari para cezası kesmek tüketicinin değil idarenin yetkisindedir.","kategori":"Temel Bilgi Testi"},{"soru":"5. Bir kişinin boşanma davası için bir avukatla imzaladığı vekalet sözleşmesi Tüketici Kanunu kapsamında değerlendirilir mi?","options":{"A":"Hayır, avukatlık sözleşmeleri her zaman Borçlar Kanununa tabidir.","B":"Evet, müvekkil mesleki/ticari bir amaç gütmediği için işlem tüketici işlemidir.","C":"Hayır, kanunda avukatlık sözleşmelerinden bahsedilmemiştir.","D":"Evet, ancak sadece avukat isterse bu kanun uygulanır."},"ipucu":"İşlemin türünden (vekalet) ziyade tarafların sözleşmeyi kurarken ki \"saikine\" (amacına) bakın.","dogru":"B","aciklama":"Vekalet sözleşmesinin, örneğin bir boşanma davasında olduğu gibi mesleki/ticari bir amaç olmaksızın kurulduğu durumlarda işlemin tüketici işlemi olacağı ve TKHK kapsamında değerlendirileceği açıkça belirtilmiştir.","kategori":"Temel Bilgi Testi"},{"soru":"1. Bir tüzel kişi tacirin, örneğin bir taşımacılık şirketinin ofisi için temizlik malzemesi satın alması işlemi TKHK kapsamında tüketici işlemi sayılır mı?","options":{"A":"Evet, ofis ihtiyaçları mesleki faaliyeti doğrudan ilgilendirmez.","B":"Evet, tüketim amacıyla yapılmıştır.","C":"Hayır, tüzel kişi tacirlerin yaptığı işlemler ticari sayılır ve ticari alım satım niteliğindedir.","D":"Evet, ama sadece satıcı dilerse tüketici kanunu uygulanır."},"ipucu":"Tüzel kişi tacirlerin TTK madde 19 uyarınca giriştiği işlemlerin doğasını düşünün.","dogru":"C","aciklama":"Yargıtay içtihatlarına göre, tüzel kişi tacirlerin şirketleri için aldıkları temizlik malzemesi gibi ürünler ticari işlemdir ve tüzel kişi tacirler tüketici sıfatını taşıyamaz.","kategori":"Yargıtay İçtihatları"},{"soru":"2. Aşağıdaki sözleşme türlerinden hangisi 6502 sayılı kanunun 3. maddesindeki tüketici işlemi tanımı kapsamında açıkça sayılmamıştır?","options":{"A":"Eser Sözleşmesi","B":"Sigorta Sözleşmesi","C":"Vekalet Sözleşmesi","D":"Ticari Alım-Satım Sözleşmesi"},"ipucu":"Kanunun korumak istediği hedefe ve zayıf tarafı belirleme saikine odaklanın.","dogru":"D","aciklama":"6502 sayılı TKHK m. 3/1-l uyarınca eser, taşıma, simsarlık, sigorta, vekâlet, bankacılık ve benzeri sözleşmeler tarafın tüketici olması halinde kapsama dâhildir; ancak tarafların tacir olduğu ticari alım-satımlar kapsama girmez.","kategori":"Yargıtay İçtihatları"},{"soru":"3. Bir çiftçinin tarlasındaki verimi artırmak amacıyla gübre satın alması işlemi, Yargıtay kararlarına göre hangi kapsamda değerlendirilmektedir?","options":{"A":"Zirai amaçlı olduğundan mesleki/ticari amaç sayılır, tüketici işlemi değildir.","B":"Saf tüketim işlemi olduğu için tüketici işlemidir.","C":"Tüketici işlemi olup olmadığı miktarına göre belirlenir.","D":"Hobi olarak yapıldığı için tüketici işlemidir."},"ipucu":"Üretilen ürünün tekrar piyasaya sürülüp sürülmemesine (saikine) dikkat edin.","dogru":"A","aciklama":"Yargıtay, zirai amacı ticari ve mesleki amaç kapsamında değerlendirmekte; gübre veya traktör alımı gibi üretim/kazanç sağlama saikiyle yapılan işlemleri TKHK kapsamı dışında tutmaktadır.","kategori":"Yargıtay İçtihatları"},{"soru":"4. Finansal hizmetlere ilişkin mesafeli sözleşmelerde, tüketicinin hiçbir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkı süresi kaç gündür?","options":{"A":"7 gün","B":"14 gün","C":"30 gün","D":"Cayma hakkı yoktur"},"ipucu":"Finansal hizmetlerin uzaktan satışında tüketicinin kararını gözden geçirme süresini hatırlayın.","dogru":"B","aciklama":"TKHK Madde 49/5 uyarınca, tüketici finansal hizmetlere ilişkin mesafeli sözleşmelerde on dört gün içinde herhangi bir gerekçe göstermeksizin cayma hakkına sahiptir.","kategori":"Yargıtay İçtihatları"},{"soru":"5. Estetik operasyonlar (örneğin burun estetiği) Yargıtay kararları uyarınca TKHK kapsamında mıdır?","options":{"A":"Hayır, tıbbi müdahaleler asla Tüketici Kanununa tabi olmaz.","B":"Evet, tüketici kişisel amaçla estetik yaptırdığı için eser/vekalet sözleşmesi kapsamında tüketici işlemidir.","C":"Hayır, sadece estetik merkezinin rızası varsa uygulanır.","D":"Kısmen, sadece operasyon başarısız olursa uygulanır."},"ipucu":"Operasyonun kişisel/fiziksel bir tatmin ve garanti amacıyla yapıldığını, ticari olmadığını düşünün.","dogru":"B","aciklama":"Kişisel saiklerle yapılan estetik ameliyatlar, sonuç garantisi içeren eser sözleşmesi karakteri taşıdığından ve mesleki bir amaca dayanmadığından Yargıtay tarafından tüketici işlemi olarak kabul edilmektedir.","kategori":"Yargıtay İçtihatları"},{"soru":"6. Arsa payı karşılığı inşaat sözleşmeleri, genel kural ve doktrin uyarınca neden genellikle Tüketici Kanunu kapsamı dışında tutulur?","options":{"A":"Arsa değerinin yüksek olması sebebiyle.","B":"Konutun henüz inşa edilmemiş olması nedeniyle.","C":"Arsa sahibinin saikinin salt tüketimden ziyade yatırım amacı taşıması ve sözleşmenin üst düzey teknoloji/karmaşıklık içermesi nedeniyle.","D":"Satıcının tacir vasfı taşımaması nedeniyle."},"ipucu":"Arsa verip karşılığında kat/daire almanın basit bir tüketim eylemi olup olmadığını düşünün.","dogru":"C","aciklama":"Arsa payı karşılığı inşaat sözleşmelerinde arsa sahibinin genel gayesi yatırım yapıp arsasını değerlendirmektir. Ayrıca bu sözleşmeler karmaşık yapısı ve teknoloji gerektirmesi nedeniyle kanunun basit \"kullanma ve tüketme\" hedefiyle uyuşmaz.","kategori":"Yargıtay İçtihatları"},{"soru":"7. TKHK m.4 uyarınca, yazılı olarak düzenlenmesi öngörülen sözleşmelerde ve bilgilendirmelerde harf/punto büyüklüğü en az ne kadar olmalıdır?","options":{"A":"8 punto","B":"10 punto","C":"12 punto","D":"14 punto"},"ipucu":"Tüketicinin sözleşme şartlarını kolayca okuyabilmesi için yasayla belirlenen asgari ölçüyü hatırlayın.","dogru":"C","aciklama":"TKHK Madde 4/1'e göre, kanunda yazılı olarak düzenlenmesi öngörülen sözleşmeler ile bilgilendirmeler en az on iki punto büyüklüğünde, anlaşılabilir bir dilde, açık ve okunabilir şekilde düzenlenmelidir.","kategori":"Yargıtay İçtihatları"},{"soru":"8. Tüketicinin yaptığı işlemlerde kıymetli evrak niteliğinde bir senet düzenlenecekse, bu senetler Kanun'a göre hangi şekilde tanzim edilmek zorundadır?","options":{"A":"Sadece emre yazılı ve toplam borç için tek bir senet olarak","B":"Hamiline yazılı şekilde","C":"Sadece nama yazılı ve her bir taksit ödemesi için ayrı ayrı olacak şekilde","D":"Satıcının serbest iradesiyle dilediği şekilde"},"ipucu":"Tüketiciyi koruyan ve borcun devrini zorlaştıran şekil şartlarını düşünün.","dogru":"C","aciklama":"TKHK Madde 4/5 gereğince, tüketici işlemlerinde kıymetli evrak düzenlenecekse bu evrakın nama yazılı olması ve her bir taksit için ayrı ayrı düzenlenmesi şarttır; aksi halde tüketici yönünden geçersiz sayılır.","kategori":"Yargıtay İçtihatları"},{"soru":"9. Tüketici işlemlerinde, tüketicinin edimlerine karşılık olarak alınan şahsi teminatlar (kefalet vb.) diğer kanunlarda aksine hüküm bulunmadıkça hukuken ne tür bir teminat sayılır?","options":{"A":"Müteselsil kefalet","B":"Adi kefalet","C":"Garanti sözleşmesi","D":"Ayni teminat"},"ipucu":"Kefilin, asıl borçluya başvurulmadan önce korunmasını sağlayan kuralı hatırlayın.","dogru":"B","aciklama":"TKHK Madde 4/6'ya göre, tüketicinin edimlerine karşılık alınan şahsi teminatlar her ne isim altında olursa olsun aksine hüküm bulunmadıkça adi kefalet sayılır.","kategori":"Yargıtay İçtihatları"},{"soru":"10. Tüketici işlemlerinde faiz uygulanmasına ilişkin olarak TKHK'da öngörülen kesin yasak aşağıdakilerden hangisidir?","options":{"A":"Basit faiz yasağı","B":"Temerrüt faizi yasağı","C":"Bileşik faiz yasağı","D":"Sözleşmesel faiz yasağı"},"ipucu":"Tüketicinin faiz yükünün katlanarak artmasını önleyen genel kuralı bulun.","dogru":"C","aciklama":"TKHK Madde 4/7 gereğince, temerrüt hâli de dâhil olmak üzere tüketici işlemlerinde bileşik faiz uygulanması kesin olarak yasaklanmıştır.","kategori":"Yargıtay İçtihatları"},{"soru":"11. Sözleşmeye tüketiciyle müzakere edilmeden dâhil edilen ve tarafların hak/yükümlülüklerinde dürüstlük kuralına aykırı biçimde tüketici aleyhine dengesizliğe neden olan şartların yaptırımı nedir?","options":{"A":"İptal edilebilir","B":"Kısmi butlan (Kesin hükümsüzlük)","C":"Yürürlükte kalır ancak tazminat doğurur","D":"Hâkim tarafından tüketici lehine yeniden yazılır"},"ipucu":"TKHK madde 5 uyarınca haksız şartların sözleşmedeki varlık durumunu düşünün.","dogru":"B","aciklama":"TKHK Madde 5/2'ye göre, tüketiciyle akdedilen sözleşmelerde yer alan haksız şartlar kesin olarak hükümsüzdür (geçersizdir).","kategori":"Yargıtay İçtihatları"},{"soru":"12. Önceden hazırlanmış genel işlem koşullarında yer alan bir hüküm, açık ve anlaşılır değilse veya birden çok anlama geliyorsa kanuna göre nasıl yorumlanır?","options":{"A":"Sözleşmeyi kaleme alan satıcı/sağlayıcı lehine","B":"Hakim tarafından tamamen iptal edilerek","C":"Düzenleyenin aleyhine ve karşı tarafın (tüketicinin) lehine","D":"Yerel örf ve adete göre"},"ipucu":"Güçlü olan sözleşme hazırlayıcısına karşı zayıf olanı koruyan evrensel hukuk prensibini düşünün.","dogru":"C","aciklama":"TBK m.23 ve ilgili denetim kuralları gereğince, anlamı net olmayan sözleşme şartları kaleme alanın aleyhine, yani tüketicinin lehine yorumlanır.","kategori":"Yargıtay İçtihatları"},{"soru":"13. Montajın satıcı tarafından veya onun sorumluluğu altında yapıldığı durumlarda, montajın hatalı yapılması hukuken ne olarak nitelendirilir?","options":{"A":"Geç ifa","B":"Montaj işlemi tüketici işleminin dışındadır","C":"Kusursuz ifa","D":"Ayıplı ifa (Maddi Ayıp)"},"ipucu":"Montajın, satılan malın ifa sürecinin bütünleşik bir parçası olup olmadığını düşünün.","dogru":"D","aciklama":"TKHK Madde 8/3'e göre; sözleşmeye konu olan malın montajının satıcı tarafından veya onun sorumluluğu altında gerçekleştirildiği durumlarda montaj hatalı yapılmışsa, sözleşmeye aykırı ifa (ayıplı mal/hizmet) söz konusu olur.","kategori":"Yargıtay İçtihatları"},{"soru":"14. Eski kanun döneminde var olan ve tüketicinin belirli bir sürede malı gözden geçirip satıcıya bildirimde bulunmasını gerektiren \"muayene ve ihbar külfeti\", 6502 sayılı yeni TKHK'da nasıl düzenlenmiştir?","options":{"A":"Muayene ve ihbar süresi 1 yıla çıkarılmıştır.","B":"Tamamen kaldırılmıştır, tüketici herhangi bir ihbar külfeti altında değildir.","C":"Muayene külfeti ticari işlerdeki gibi 8 gün yapılmıştır.","D":"Sadece otomobiller için geçerlidir."},"ipucu":"Tüketiciyi şekli yükümlülüklerden kurtaran yeni düzenlemeyi hatırlayın.","dogru":"B","aciklama":"Eski kanun döneminde yer alan malın tesliminden itibaren ihbar külfeti, yeni 6502 sayılı TKHK'da tüketici aleyhine sonuçlar doğurmaması için kaldırılmıştır.","kategori":"Yargıtay İçtihatları"},{"soru":"15. Tüketiciye sağlanan bir malda, satıcının ayıptan sorumlu tutulabilmesi için ayıbın kural olarak hangi anda var olması aranır?","options":{"A":"Malın tüketiciye teslimi anında","B":"Malın fabrikadan çıkış anında","C":"Garanti süresinin bittiği anda","D":"Tüketicinin faturayı ödediği anda"},"ipucu":"Hasar ve riskin tüketiciye hukuken geçtiği dönüm noktasını düşünün.","dogru":"A","aciklama":"İlgili kanunlar ve AB Yönergesi uyarınca, satıcının sorumluluğu malın kural olarak tüketiciye \"teslimi anında\" var olan eksiklikleri (ayıbı) kapsar.","kategori":"Yargıtay İçtihatları"},{"soru":"16. Kanunlarda veya taraflar arasındaki sözleşmede daha uzun bir süre belirlenmediği takdirde, ayıplı \"taşınır\" mallarda satıcının ayıptan sorumluluğu teslim tarihinden itibaren ne kadardır?","options":{"A":"6 ay","B":"1 yıl","C":"2 yıl","D":"5 yıl"},"ipucu":"Taşınır tüketim malları için getirilen standart yasal garanti/zamanaşımı süresini hatırlayın.","dogru":"C","aciklama":"TKHK Madde 12 uyarınca kanunlarda daha uzun süre belirtilmedikçe taşınır mallar için ayıptan doğan sorumluluk, malın tesliminden itibaren 2 yıllık zamanaşımına tabidir.","kategori":"Yargıtay İçtihatları"},{"soru":"17. Konut ve tatil amaçlı \"taşınmaz\" mallarda ayıplı mal nedeniyle satıcının sorumluluğuna gidilebilmesi için öngörülen zamanaşımı süresi ne kadardır?","options":{"A":"2 yıl","B":"3 yıl","C":"5 yıl","D":"10 yıl"},"ipucu":"Taşınmazların doğası gereği ortaya çıkan ayıpların tespiti için tanınan daha uzun süreyi düşünün.","dogru":"C","aciklama":"TKHK Madde 12 gereğince, konut ve tatil amaçlı taşınmaz mallarda teslim tarihinden itibaren ayıptan sorumluluk zamanaşımı süresi 5 yıldır.","kategori":"Yargıtay İçtihatları"},{"soru":"18. Satıcının maldaki ayıbı ağır kusuruyla ya da hile ile gizlediği durumlarda zamanaşımı süresi nasıl hesaplanır?","options":{"A":"Süre yarı yarıya indirilir","B":"10 yıllık genel zamanaşımı uygulanır","C":"Zamanaşımı hükümleri uygulanmaz","D":"Sadece 1 yıl uzatılır"},"ipucu":"Dürüstlük kuralına aykırı davranarak tüketicinin ayıbı fark etmesini engelleyen satıcının korunup korunmayacağını düşünün.","dogru":"C","aciklama":"TKHK Madde 12/3 ve Yargıtay kararlarına göre, malın ayıbı tüketiciye ağır kusur ya da hile ile gizlenmişse zamanaşımı hükümleri uygulanmaz.","kategori":"Yargıtay İçtihatları"},{"soru":"19. Malın ayıplı çıkması durumunda tüketicinin haklarından olan \"ücretsiz onarım\" ve \"malın ayıpsız misliyle değiştirilmesi\" hakları, satıcı dışında başka kimlere karşı ileri sürülebilir?","options":{"A":"Sadece ithalatçıya","B":"Üretici ve ithalatçıya","C":"Sadece üreticiye","D":"Nakliyeciye"},"ipucu":"Tedarik zincirinde malı fiilen üreten ve piyasaya sokan tarafların sorumluluklarını hatırlayın.","dogru":"B","aciklama":"TKHK m.11/2 uyarınca, tüketicinin ücretsiz onarım veya ayıpsız misli ile değiştirme seçimlik hakları sadece satıcıya değil, aynı zamanda üretici ve ithalatçıya karşı da müteselsilen kullanılabilir.","kategori":"Yargıtay İçtihatları"},{"soru":"20. Tüketici, ayıplı mal nedeniyle \"sözleşmeden dönme\" veya \"bedel indirimi\" haklarını kimlere karşı kullanabilir?","options":{"A":"Sadece satıcıya karşı","B":"Üretici ve ithalatçıya karşı","C":"Satıcı, üretici ve ithalatçıya karşı birlikte","D":"Sadece tüketici hakem heyetine"},"ipucu":"Sözleşme ilişkisinin maddi olarak kiminle kurulduğuna ve satış bedelinin kime ödendiğine odaklanın.","dogru":"A","aciklama":"Ücretsiz onarım ve misliyle değişimin aksine, sözleşmeden dönme ve bedel indirimi hakları sözleşmenin bizzat tarafı olmaları hasebiyle yalnızca satıcıya karşı ileri sürülebilir; üretici/ithalatçıya karşı kullanılamaz.","kategori":"Yargıtay İçtihatları"},{"soru":"21. Tüketici ayıplı mal için sözleşmeden dönme hakkını kullandığında, hakim TMK madde 2 (dürüstlük/hakkaniyet kuralı) uyarınca bu talebi aşırı orantısız bulursa ne yönde karar verebilir?","options":{"A":"Davayı tamamen reddeder.","B":"Tüketicinin talebi olmadan doğrudan bedel indirimine karar verebilir.","C":"Satıcıya hapis cezası verir.","D":"Malı müsadere eder."},"ipucu":"Seçilen hakkın satıcı açısından yıkıcı/orantısız bir zarar doğurmasını önlemeye yönelik hakkaniyet müdahalesini hatırlayın.","dogru":"B","aciklama":"Yargıtay kararlarına göre, örneğin araçtaki basit bir boya hatası için aracın toptan iadesi orantısız ve hakkaniyete aykırı olacağından, mahkemece sözleşmeden dönme yerine doğrudan hakkaniyete uygun bir bedel indirimine karar verilebilir.","kategori":"Yargıtay İçtihatları"},{"soru":"22. Tüketici ile banka arasında döviz alım-satım (opsiyon, forward vb.) işlemi yapılması durumunda Yargıtay bu işlemi nasıl nitelendirmektedir?","options":{"A":"Finansal tüketici işlemidir.","B":"Kişinin yatırım ve kazanç elde etme saiki (mesleki faaliyeti) olduğu için tüketici işlemi sayılmaz.","C":"İşlemi yapanın cinsiyetine göre değişir.","D":"Banka kamu kurumu değilse tüketicidir."},"ipucu":"Tüketici Kanununun salt korunmaya muhtaç tüketim saikini mi yoksa profesyonel yatırım riskini mi koruduğunu düşünün.","dogru":"B","aciklama":"Yargıtay içtihatlarında, döviz mevduatı ve opsiyon işlemleri yapan kişilerin basit bir tüketim değil yatırım amacı güttükleri ve riske girerek kazanç elde etmeyi amaçladıkları gerekçesiyle bu uyuşmazlıklar TKHK kapsamında sayılmamaktadır.","kategori":"Yargıtay İçtihatları"},{"soru":"23. Sözleşmede aksine açık bir hüküm yer alsa bile, satıcı veya sağlayıcıya sözleşme koşullarını (fiyat, edim vs.) \"tek taraflı\" olarak değiştirme yetkisi tanıyan kayıtların geçerliliği nasıldır?","options":{"A":"Ancak tüketici onaylarsa geçerlidir.","B":"Tüketici işlemi bakımından mutlak surette geçerlidir.","C":"Tüketici işlemleri bakımından kesin hükümsüzdür (geçersizdir).","D":"Sözleşme serbestisi gereği dürüstlük kuralına uygundur."},"ipucu":"Tüketici aleyhine sonradan oluşturulabilecek haksız dengesizliklerin yasaklandığı genel kuralı hatırlayın.","dogru":"C","aciklama":"TKHK m.4 ve ilgili genel işlem koşulları kuralları uyarınca, tüketici aleyhine sözleşme süresi içinde şartları tek taraflı değiştirme yetkisi veren kayıtlar geçersizdir/kesin hükümsüzdür.","kategori":"Yargıtay İçtihatları"},{"soru":"24. Belirtilen son kullanma tarihine daha 1 hafta olmasına ve buzdolabında saklanmasına rağmen 1 günde bozulan bir yoğurt, kanun kapsamında ne tür bir eksiklik olarak değerlendirilir?","options":{"A":"Hukuki Ayıp","B":"Ayıplı İfa (Lüzumlu Niteliklerde Eksiklik)","C":"Miktarda Eksiklik","D":"Zapt Ayıbı"},"ipucu":"Malın, tahsis amacı bakımından kendisinden beklenen faydayı sağlamaması durumunu hatırlayın.","dogru":"B","aciklama":"Tüketicinin beklediği asgari yararlanma faydasını ortadan kaldıran durumlarda (bozulmuş yoğurt), bu olay lüzumlu niteliklerde eksiklik yani malın ayıplı olması anlamına gelir.","kategori":"Yargıtay İçtihatları"},{"soru":"25. Bir tüketicinin aynı veya farklı konut projelerinden barınma ihtiyacını aşacak şekilde çok sayıda (örneğin 3-4 adet) konut satın alması, Yargıtay tarafından nasıl değerlendirilmektedir?","options":{"A":"Tüketicinin çok parası olduğu için her durumda tüketici işlemidir.","B":"Tüketim ve barınma amacını aşıp ticari/yatırım (kiraya verme vb.) amacına döndüğü gerekçesiyle tüketici işlemi kapsamı dışında sayılabilir.","C":"Sayısal çokluğun tüketici işlemi üzerinde hiçbir etkisi yoktur.","D":"Satıcının ticari defterlerine bakılarak karar verilir."},"ipucu":"Tüketici Kanununun sadece tüketim ve kişisel ihtiyaçlara yönelik alımları koruma hedefini düşünün.","dogru":"B","aciklama":"Yargıtay kararlarına göre, birden fazla (çok sayıda) dairenin aynı anda satın alınması eylemi kişisel barınma ihtiyacını aşan ve yeniden satış, kiralama gibi yatırım/ticari amaçlara yönelen bir saikle tüketici işlemi kapsamı dışına çıkarılabilmektedir.","kategori":"Yargıtay İçtihatları"}];
+
+let questions = [...ALL_QUESTIONS];
+let currentIndex = 0;
+let score = 0;
+let wrong = 0;
+let answered = false;
+let hintVisible = false;
+let activeCategory = 'all';
+
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (cat === 'all') questions = [...ALL_QUESTIONS];
+  else questions = ALL_QUESTIONS.filter(q => q.kategori === cat);
+  restart();
+}
+
+function renderQuestion() {
+  if (currentIndex >= questions.length) { showScore(); return; }
+  answered = false;
+  hintVisible = false;
+
+  const q = questions[currentIndex];
+  document.getElementById('questionText').textContent = q.soru;
+
+  const badge = document.getElementById('categoryBadge');
+  badge.textContent = q.kategori;
+  badge.className = 'badge' + (q.kategori === 'Yargıtay İçtihatları' ? ' yargitay' : '');
+
+  document.getElementById('counterText').textContent = `${currentIndex + 1} / ${questions.length}`;
+
+  const pct = (currentIndex / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  Object.entries(q.options).forEach(([key, val]) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-key">${key}</span><span>${val}</span>`;
+    btn.onclick = () => selectAnswer(key, btn);
+    list.appendChild(btn);
+  });
+
+  const hintBox = document.getElementById('hintBox');
+  hintBox.className = 'hint-box';
+  document.getElementById('hintText').textContent = q.ipucu;
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+
+  document.getElementById('nextBtn').className = 'btn btn-next';
+  document.getElementById('hintBtn').style.opacity = '1';
+  document.getElementById('hintBtn').style.pointerEvents = 'all';
+}
+
+function selectAnswer(key, clickedBtn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentIndex];
+  const correct = key === q.dogru;
+
+  if (correct) score++;
+  else wrong++;
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(btn => {
+    btn.disabled = true;
+    const k = btn.querySelector('.option-key').textContent;
+    if (k === q.dogru) {
+      btn.classList.add('correct');
+    } else if (k === key && !correct) {
+      btn.classList.add('wrong');
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  const fbTitle = document.getElementById('fbTitle');
+  const fbText = document.getElementById('fbText');
+
+  if (correct) {
+    fb.className = 'feedback-box correct-fb';
+    fbTitle.textContent = '✓ Doğru Cevap!';
+  } else {
+    fb.className = 'feedback-box wrong-fb';
+    fbTitle.textContent = `✗ Yanlış — Doğru cevap: ${q.dogru}`;
+  }
+  fbText.textContent = q.aciklama;
+
+  requestAnimationFrame(() => {
+    fb.classList.add('visible');
+  });
+
+  document.getElementById('nextBtn').classList.add('visible');
+  document.getElementById('hintBtn').style.opacity = '0.4';
+  document.getElementById('hintBtn').style.pointerEvents = 'none';
+}
+
+function showHint() {
+  if (answered || hintVisible) return;
+  hintVisible = true;
+  const hintBox = document.getElementById('hintBox');
+  hintBox.classList.add('visible');
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  currentIndex++;
+
+  const card = document.getElementById('quizCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideIn 0.4s cubic-bezier(0.4,0,0.2,1)';
+
+  renderQuestion();
+}
+
+function showScore() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.querySelector('.progress-bar-wrap').style.display = 'none';
+  document.querySelector('.meta-row').style.display = 'none';
+  document.getElementById('catFilter').style.display = 'none';
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalDenom').textContent = '/ ' + total;
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statPct').textContent = pct + '%';
+
+  let title, msg;
+  if (pct >= 90) { title = '🏆 Mükemmel!'; msg = 'Tüketici hukukuna hâkimiyetiniz üst düzey. Harika bir performans!'; }
+  else if (pct >= 70) { title = '👏 Çok İyi!'; msg = 'Konuya büyük ölçüde hakimsiniz. Biraz daha pratikle mükemmele ulaşabilirsiniz.'; }
+  else if (pct >= 50) { title = '📚 Ortalama'; msg = 'Temel bilgileriniz var. Yargıtay içtihatları bölümünü tekrar gözden geçirebilirsiniz.'; }
+  else { title = '💪 Çalışmaya Devam!'; msg = 'TKHK ve Yargıtay içtihatlarını tekrar çalışmanız önerilir. Tekrar deneyin!'; }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const panel = document.getElementById('scorePanel');
+  panel.classList.add('visible');
+}
+
+function restart() {
+  currentIndex = 0;
+  score = 0;
+  wrong = 0;
+  answered = false;
+
+  document.getElementById('quizCard').style.display = 'block';
+  document.querySelector('.progress-bar-wrap').style.display = 'block';
+  document.querySelector('.meta-row').style.display = 'flex';
+  document.getElementById('catFilter').style.display = 'flex';
+  document.getElementById('scorePanel').classList.remove('visible');
+
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
